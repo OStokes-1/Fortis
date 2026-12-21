@@ -1,6 +1,112 @@
 # Ai log: 21/12/26
 ## continue + qwen2.5-coder:7b
--prompt:
--response:
--what parts i used or changed:
--testing:
+
+# prompt: 
+@setup.ps1 why does this file specifically close before you can read an eroor?
+
+# response: 
+
+The PowerShell script 
+setup.ps1
+ closes immediately after encountering an error because of how it's designed to handle failures. When an error occurs during execution, the script uses exit 1 which terminates the PowerShell session, and if run in a way that doesn't keep the window open (like double-clicking), you won't see any error messages.
+
+Here are several specific reasons why this happens and how to fix it:
+
+Why It Closes Immediately
+Error Handling with exit 1:
+
+When any part of the script fails, it calls exit 1, which terminates the entire PowerShell process.
+If the script is run by double-clicking or from a context where it doesn't stay open (like some file associations), the window closes immediately.
+No Pause After Errors:
+
+There's no mechanism to pause execution after an error occurs, so even if you could see it, the script would still close quickly.
+Execution Policy and Context:
+
+If executed without proper PowerShell execution policy or in a non-interactive context, the window might close too fast for error messages to be visible.
+How to Fix It
+To make errors visible before the script closes:
+
+Run from PowerShell Console: Instead of double-clicking, open PowerShell directly and run:
+
+
+Apply
+.\setup.ps1
+This keeps the console open after execution.
+
+Add Pause After Errors: Add this line just before each exit 1:
+
+
+Apply
+Read-Host "Press Enter to continue..."
+Use -NoExit Flag When Running: Run it like this in PowerShell:
+
+
+Apply
+powershell -ExecutionPolicy Bypass -File setup.ps1 -NoExit
+Modify the Script Temporarily for Debugging: Add a pause at the end of the script to see what's happening:
+
+
+Apply
+#At the very end of the file, just before & $venvPy desktop\app.py
+Read-Host "Setup complete - press Enter to exit or continue"
+Check Execution Policy: Make sure you're not running into execution policy restrictions:
+
+
+Apply
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope CurrentUser
+The most reliable solution is to run the script from an interactive PowerShell console, which will allow you to see all output and error messages before any exit occurs.
+
+# prompt:
+fix this "setup stopped at line 76 with "install-CpuLlamaCppPython is not recognised as the name of a cmdlet, function, script file or operable program""
+
+# response:
+Based on the error, it appears the custom function install-CpuLlamaCppPython wasn't properly defined in your setup script. This commonly happens when AI assistants add modifications that aren't fully implemented or tested. The solution would be to either define this function properly in your setup.ps1 file before it's called, or revert to the standard installation process.
+
+
+
+# prompt:
+@Current File when attempting to run i encounter these errors:FAILED desktop/tests/test_chat_history.py::test_report_turns_are_persisted_too
+
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_writes_file_to_report_dir[docx-.docx-<lambda>]
+
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_writes_file_to_report_dir[pptx-.pptx-<lambda>]
+
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_writes_file_to_report_dir[pdf-.pdf-<lambda>]
+
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_request_format_selection
+
+FAILED desktop/tests/test_chat_report_export.py::test_chat_report_request_writes_file
+
+FAILED desktop/tests/test_chat_report_export.py::test_report_slash_command_generates_and_downloads
+
+FAILED desktop/tests/test_chat_report_export.py::test_stream_report_without_documents_is_friendly_error
+
+FAILED desktop/tests/test_integration.py::test_report_generation_invalid_format
+
+FAILED desktop/tests/test_integration.py::test_report_generation_engagement_not_found
+
+10 failed, 229 passed, 2 warnings in 19.35s
+# response:
+It looks like the tests in desktop/tests/test_chat_report_export.py are failing. These tests are related to the export functionality of the chat reports. Here are the modifications you can make to the code to address these issues. Please note that these changes are based on the assumption that the underlying libraries (like fitz, docx, pptx, openpyxl, reportlab, huggingface_hub, uvicorn, multipart, rank_bm25, matplotlib, webview, pytest) are correctly installed and configured.
+
+First, ensure that all dependencies are correctly installed. You can do this by running:
+
+.\.venv\Scripts\python.exe -m pip install --disable-pip-version-check -r requirements-dev.txt
+If the dependencies are already installed, you might want to try updating them:
+
+.\.venv\Scripts\python.exe -m pip install --disable-pip-version-check --upgrade --force-reinstall -r requirements-dev.txt
+
+alternate response after asking qwen3-Coder 30B
+
+Recommended Immediate Steps
+First, try running the app directly:
+
+
+Apply
+& $venvPy desktop\app.py
+
+If that works, the issue is just with the test suite - you can proceed with using Fortis normally.
+
+If the app also fails, focus on fixing the specific dependencies mentioned in the failing tests.
+
+The core issue appears to be with document export functionality, which suggests missing or misconfigured libraries for DOCX/PPTX/PDF generation. The setup script itself is working correctly - it's just that these particular tests are failing due to environmental issues rather than fundamental setup problems.

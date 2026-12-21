@@ -1,6 +1,19 @@
 # deployment log
 ## issue 1:
--what happened:
--why did this happen:
--the fix:
--how this was tested:
+-what happened: running setup.ps1 closed the powershell window before i could read any output.
+-why did this happen: the setup script stops when there is any error and the window it runs in closes with it. its own error checks pausewith "Press Enter to exit", so a window that just vanished meant an error the script didnt plan for.
+-the fix: ran a script from a powershell window i had manually opened and not though right click, using "powershell -ExecutionPolicy Bypass -File setup.ps1", so  the output stays open and i could read it.
+-how this was tested: re-ran setup this way and the output was visible which showed the error in issue two.
+
+## issue 2:
+-what happened: setup stopped at line 76 with "install-CpuLlamaCppPython is not recognised as the name of a cmdlet, function, script file or operable program"
+
+-why did this happen: i had asked Qwen to make my version CPU compatible due to when i was reading the setup guide i noticed that Fortis is setup for use with Nvidia GPUs and my system contains an AMD GPU. this meant when Qwen attempted to implement the functionality i asked for it called on a function that poweershell couldnt find 
+-the fix: utalised undo and restored my setup.ps1 to before the changes were made 
+-how this was tested: re-ran setup and it got past and it got past the AI engine step ("[ok] AI engine present").
+
+## issue 3:
+-what happened: setup stopped at "[X] Self-test failed" with 10 failed, 229 passed. all 10 are reported tests in test_chat_report_export.py, test_intergration.py and test_chat_history.py.
+-why did this happen: a fresh install of Fortis has no AI model selected
+-the fix: workaround only: started Fortis directly with `.venv\Scripts\python.exe desktop\app.py` this allowed me to select the 2B model and then ran the tests again. 
+-how this was tested: Fortis opened and ran with the 2B model however unsuccesfully handled a prompt due to an unrelated issue.
