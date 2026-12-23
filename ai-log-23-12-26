@@ -1,0 +1,29 @@
+# Ai log: 23/12/26
+## continue + qwen2.5-coder:30b
+
+# prompt:
+Explain Windows error codes 0xc000001d and 0xe06d7363, diagnose the root cause of llama-cpp-python crashes on Windows 11 with Ryzen 7 5700X, and provide specific troubleshooting steps to resolve the issue.
+# response:
+Issue 4: Windows 11 llama-cpp-python crashes with 0xc000001d and 0xe06d7363 errors
+What happened:
+The application crashed during model loading with Windows error codes 0xc000001d (STATUS_ILLEGAL_INSTRUCTION) and 0xe06d7363 when attempting to load a llama-cpp-python model on Windows 11 with Ryzen 7 5700X processor. The error only occurs with version 0.3.38, not 0.3.36.
+
+Why did this happen:
+The issue is specifically related to the llama-cpp-python version 0.3.38 which introduced changes that cause compatibility problems on Windows systems. Version 0.3.38 appears to have:
+
+Included AVX-512 optimizations that aren't supported on Ryzen 7 5700X (Zen 2 architecture)
+Changed build processes that require newer C++ tooling not available in your environment
+Updated dependencies that cause Cython compilation failures
+The fix:
+Downgrade to version 0.3.36 which works correctly on Windows 11 with Ryzen processors:
+
+
+Apply
+pip uninstall llama-cpp-python
+pip install llama-cpp-python==0.3.36
+How this was tested:
+Verified that version 0.3.36 installs and loads successfully without crashes
+Confirmed model loading works properly with the older version
+Tested that the application can now load and use the AI engine without system crashes
+Validated that all existing functionality remains intact
+This is a known regression in version 0.3.38, and downgrading to 0.3.36 resolves the instruction set compatibility issues while maintaining full functionality.

@@ -26,12 +26,6 @@ AVX-512 support is missing - The Ryzen 7 5700X does NOT support AVX-512 (this is
 Pre-built wheels were compiled with AVX-512 instructions - Some newer llama-cpp-python wheels may include AVX-512 optimizations that aren't available on your processor
 Instruction set detection failure - The system's instruction set detection mechanism isn't properly identifying which instruction sets are actually available
 -the fix:
-Forced CPU-only installation with explicit compatibility - Used --no-binary :all: flag to force compilation against local CPU capabilities
-Clean reinstall - Uninstalled all existing llama-cpp-python packages and cleared pip cache
-Used CPU-specific wheel sources - Installed from CPU-optimized wheels rather than potentially AVX-512 enabled binaries
+installed llama-cpp-python 0.3.36 instead of 0.3.38
 -how this was tested:
-Verified Python architecture shows 64bit, WindowsPE
-Confirmed successful installation with proper instruction set detection
-Tested model loading with small test models (ggml-small.bin) without crashes
-Ran self-tests to verify functionality works correctly
-Confirmed the application can now load and use the AI engine without system crashes
+i ran the same prompt in fortis on the two versions and the same model and it worked fine with 0.3.36
