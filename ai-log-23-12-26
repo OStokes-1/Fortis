@@ -27,3 +27,23 @@ Confirmed model loading works properly with the older version
 Tested that the application can now load and use the AI engine without system crashes
 Validated that all existing functionality remains intact
 This is a known regression in version 0.3.38, and downgrading to 0.3.36 resolves the instruction set compatibility issues while maintaining full functionality.
+
+# prompt:
+ the attached file installs the newest prebuilt CPU version of llama-cpp-python. Version 0.3.38 crashes on my processor with windows error 0xc000001d, but 0.3.36 works. what is the samllest change you can make to the file that makes the CPU install version 0.3.36? show only the line that needs changing with before and afters for evidence
+
+# response: 
+To modify the setup script to install llama-cpp-python version 0.3.36 instead of the latest, you need to change the pip install command that specifies the package version.
+
+Here's the smallest change needed:
+
+Before (line in setup.ps1):
+
+
+Apply
+& $venvPy -m pip install --disable-pip-version-check --quiet --only-binary :all: llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+After (line in setup.ps1):
+
+
+Apply
+& $venvPy -m pip install --disable-pip-version-check --quiet --only-binary :all: llama-cpp-python==0.3.36 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+The only change is adding ==0.3.36 to specify the exact version to install. This ensures that version 0.3.36 will be installed instead of the latest available version, which should resolve the Windows error 0xc000001d you're experiencing.
