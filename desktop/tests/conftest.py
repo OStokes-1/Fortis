@@ -37,3 +37,5 @@ os.environ["RAG_LEVEL"] = "standard"
 os.environ["RERANK_BACKEND"] = "none"
 
 import pytest  # noqa: E402
+# Add this line after the existing environment variable assignments:
+os.environ["FORTIS_MODEL_DIR"] = os.path.join(_tmp, "models")

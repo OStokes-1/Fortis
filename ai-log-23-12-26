@@ -1,5 +1,5 @@
 # Ai log: 23/12/26
-## continue + qwen2.5-coder:30b
+## continue + qwen3-coder:30b
 
 # prompt:
 Explain Windows error codes 0xc000001d and 0xe06d7363, diagnose the root cause of llama-cpp-python crashes on Windows 11 with Ryzen 7 5700X, and provide specific troubleshooting steps to resolve the issue.

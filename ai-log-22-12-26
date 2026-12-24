@@ -1,5 +1,5 @@
 # Ai log: 22/12/26
-## continue + qwen2.5-coder:30b
+## continue + qwen3-coder:30b
 
 # prompt:
 loading a model with llama-cpp- python 0.3.38 on windows 11 crashes with the attached error. what does 0xc000001d mean? what are the likley causes of this error and how do i check? if you do not understand then say so 
