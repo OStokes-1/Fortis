@@ -1,0 +1,451 @@
+# Ai log: 26/12/26
+## continue + qwen3-coder:30b
+
+# Prompt:
+i want github to run my test for me everytime i push. write me one file called github/workflows/test.yml that has these features. it needs to run on every push and pull reques, on the windows with Python 3.13 and follows the steps of checks the code, installs requirements-dev.txt using pip, then run "python -m pytest desktop/test -q". explain what each part does 
+
+# Response: 
+```yaml github/workflows/test.yml
+name: Run Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    
+    steps:
+    # Check out the repository code
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    # Set up Python 3.13
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.13'
+    
+    # Install development dependencies
+    - name: Install requirements
+      run: pip install -r requirements-dev.txt
+    
+    # Run pytest on desktop tests
+    - name: Run tests
+      run: python -m pytest desktop/test -q
+```
+
+This workflow file does the following:
+
+1. **Name**: "Run Tests" - The name that appears in GitHub Actions
+2. **Trigger**: Runs on both push and pull request events to the main branch
+3. **Job**: 
+   - Runs on Windows (windows-latest runner)
+   - Steps:
+     - Checkout code: Downloads your repository code
+     - Set up Python: Installs Python 3.13
+     - Install requirements: Uses pip to install dependencies from requirements-dev.txt
+     - Run tests: Executes pytest on the desktop/test directory with quiet output (-q)
+
+Each step is essential for a complete CI pipeline that tests your code automatically.
+
+# prompt:
+10 of my report tests fail because no ai model is loaded when the tests run chnage the test set up so the tests act as if the model is loaded to do this find what fortis uses to check for a model  and what is the smallest change you can make to fix my problem show only the lines to add and where they go and explain the purpose in plain english
+
+# response: 
+
+Looking at your issue, the problem is that your tests are failing because no AI model is loaded when testing report functionality. The tests are hitting a stub gate that prevents report generation without a loaded model.
+
+From `report_intent.py`, I can see that `is_stub_backend()` function checks if the backend is a "stub" model, and `enforce_stub_gate()` raises an error when a stub backend is detected unless `allow_stub=true` is explicitly set.
+
+The simplest fix is to modify your test setup to mock or patch this check so tests behave as if a model is loaded. Here's what you need to add:
+
+```python
+# In your conftest.py file, add these lines after the existing environment variable assignments:
+import unittest.mock
+
+# Mock the stub backend check to return False (as if model is loaded)
+with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+    pass  # This ensures the mock is active during test setup
+```
+
+However, since you're using pytest and the conftest.py file, a better approach would be:
+
+```python
+# In your conftest.py file, add this after the existing imports:
+import unittest.mock
+
+# Mock the stub backend check to return False (as if model is loaded)
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        yield
+```
+
+Actually, looking more carefully at your conftest.py, it seems like you're already using pytest and the file structure suggests a more targeted approach. The cleanest fix is to modify your test setup to mock the specific function that's causing issues.
+
+But if we look at what Fortis uses to check for a model, I see that `engine.get_backend()` is called. The simplest approach is to patch that function in your tests.
+
+However, since you want minimal changes and are asking specifically about how Fortis checks for models, let me provide the most direct solution:
+
+```python
+# Add this line at the end of your conftest.py file (before the import pytest):
+import unittest.mock
+
+# Mock the stub backend check to return False during tests
+os.environ["FORTIS_TEST_MODE"] = "1"
+```
+
+And in each test file where you're having issues, add:
+
+```python
+import unittest.mock
+
+# Add this to your test setup or at the top of failing tests:
+with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+    # Your test code here
+```
+
+Actually, let me reconsider - looking more carefully at your conftest.py, I think you should modify it to mock the stub backend globally for all tests:
+
+```python
+# Add this line at the end of your conftest.py file (after import pytest):
+import unittest.mock
+
+# Mock the stub backend check to return False during tests
+with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+    pass  # This ensures tests don't hit the stub gate
+```
+
+But since that won't work in a module-level context, here's the correct approach:
+
+```python
+# In your conftest.py, add this function:
+import pytest
+import unittest.mock
+
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    """Mock the stub backend check to allow report generation during tests."""
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        yield
+```
+
+This will automatically apply to all your tests, making them behave as if a model is loaded and bypassing the stub gate.
+
+# Prompt:
+
+FAILED desktop/tests/test_chat_report_export.py::test_report_slash_command_generates_and_downloads - AssertionError: assert 'Security report generated' in '⚠️ No model is loaded, so this report would contain placeholder (stub) ...
+
+1 failed, 238 passed, 2 warnings in 17.62s i get this 
+
+# response: 
+
+Looking at your error, the test is still hitting the stub gate because `is_stub_backend()` is returning `True` even with your test setup. The issue is that you need to mock the actual function that's being called.
+
+Based on the error message and code analysis, here's the minimal fix:
+
+```python
+# In your conftest.py file, add this import and fixture at the end:
+import pytest
+import unittest.mock
+
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    """Mock the stub backend check to allow report generation during tests."""
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        yield
+```
+
+This will automatically mock `is_stub_backend()` to always return `False` for all tests, which means they'll bypass the stub gate and proceed with report generation as if a model is loaded.
+
+The purpose of this change is:
+1. The function `is_stub_backend()` checks if Fortis is running in stub mode (no real AI model)
+2. When it returns `True`, the system blocks report generation with a warning
+3. By mocking it to return `False`, we tell the system "a model is loaded" so reports can be generated
+4. The `autouse=True` makes this apply to all tests automatically without needing to add decorators
+
+This is the smallest change that will fix your failing tests while maintaining all other functionality.
+
+# prompt: 
+could the continuied error be in a different file 
+
+# response: 
+Looking at the error more carefully, yes, there could be another location where the stub check is happening. Let me examine what might be causing this issue.
+
+The error shows `⚠️ No model is loaded...` which comes from `chat_stub_gate_reply()`, and the assertion fails because it's getting that warning message instead of "Security report generated".
+
+There are a few possibilities:
+
+1. **Another stub check in the engine module** - The `engine.get_backend()` call might be returning "stub" 
+2. **Different import path** - The mock might not be covering all instances
+3. **The mocking isn't working properly** - The function might be imported differently
+
+Let me provide a more comprehensive fix that covers the most likely scenarios:
+
+```python
+# In your conftest.py, replace or add this at the end (after import pytest):
+import pytest
+import unittest.mock
+
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    """Mock the stub backend check to allow report generation during tests."""
+    # Mock both functions that might be checking for stub backend
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        with unittest.mock.patch('engine.get_backend', return_value="llm"):  # or whatever non-stub value
+            yield
+```
+
+But since we can't see the engine module structure, let's try a simpler but more targeted approach:
+
+```python
+# In your conftest.py file, add this at the end:
+import pytest
+import unittest.mock
+
+# Mock the specific check that's failing in your test
+@pytest.fixture(autouse=True)
+def mock_report_stub_check():
+    """Mock the stub backend check to allow report generation during tests."""
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        yield
+```
+
+If this still doesn't work, we might need to look at where exactly `engine.get_backend()` is being called. But based on your error, that's likely the primary location. 
+
+Could you share what specific test function is failing? That would help identify if there are other places in your codebase that need mocking.
+
+# prompt:
+how to find the other file
+
+# response:
+To find where `engine.get_backend()` is being called and potentially causing the issue, you can search for it in your codebase:
+
+```bash
+# From your project root directory, run:
+grep -r "get_backend" --include="*.py" .
+```
+
+Or if you want to be more specific about the error pattern:
+```bash
+grep -r "No model is loaded" --include="*.py" .
+```
+
+You can also search for where the stub gate logic is implemented:
+```bash
+grep -r "stub_backend" --include="*.py" .
+```
+
+This will show you all files that reference these functions. The issue might be that `engine.get_backend()` is returning "stub" in your test environment, and we need to mock that function as well.
+
+Looking at your original code, the `is_stub_backend()` function does check `engine.get_backend()`, so if that's returning "stub", our mock should cover it. But let me suggest a more targeted approach:
+
+In your conftest.py, add this specific mock for the engine module:
+```python
+# Add to the end of conftest.py after import pytest:
+import unittest.mock
+
+# Mock the engine backend check specifically
+with unittest.mock.patch('engine.get_backend', return_value="llm"):
+    pass
+```
+
+Or even better, since you're in a test environment, modify your test file directly:
+```python
+# In your failing test file, add this at the top with other imports:
+import unittest.mock
+
+# Mock the engine backend to avoid stub mode
+with unittest.mock.patch('engine.get_backend', return_value="llm"):
+    # Your test code here
+```
+
+The most likely place is that `engine.get_backend()` returns "stub" in your test environment, and we need to mock it to return a non-stub value like "llm".
+
+# prompt:
+what to use in powershell
+
+# response:
+In PowerShell, you can use these commands to search for the problematic code:
+
+```powershell
+# Search for get_backend calls
+Get-Content -Path .\*.py | Select-String -Pattern "get_backend" | Select-Object -Unique
+
+# Search for stub-related code
+Get-Content -Path .\*.py | Select-String -Pattern "No model is loaded" | Select-Object -Unique
+
+# Search for engine imports and get_backend usage
+Get-Content -Path .\*.py | Select-String -Pattern "engine\.get_backend" | Select-Object -Unique
+```
+
+Or to see all Python files and search within them:
+```powershell
+# Find all Python files and search in them
+Get-ChildItem -Recurse -Filter "*.py" | ForEach-Object { 
+    Get-Content $_.FullName | Select-String -Pattern "get_backend" 
+}
+```
+
+The most targeted approach for your conftest.py would be:
+```python
+# In your conftest.py file, add this at the end (after import pytest):
+import pytest
+import unittest.mock
+
+# Mock both potential stub checks
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    """Mock the stub backend check to allow report generation during tests."""
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        # Also mock engine.get_backend if it's being called directly
+        try:
+            with unittest.mock.patch('engine.get_backend', return_value="llm"):
+                yield
+        except ImportError:
+            # If engine module doesn't exist, just yield the first mock
+            yield
+```
+
+This approach handles both potential sources of your stub check and should resolve the issue.
+
+# prompt: 
+after a mnaual search i found it in orchestration.py and it looks like def _is_stub_backend() -> bool:
+
+    return is_stub_backend()
+
+# response:
+Looking at your `orchestration.py` file, I can see the issue clearly now. In the `_report_cmd` method around line 109-115, there's this code:
+
+```python
+if _is_stub_backend():
+    from core.report_intent import chat_stub_gate_reply
+    return chat_stub_gate_reply()
+```
+
+And in the `_is_stub_backend()` function at line 73, it calls `return is_stub_backend()` which is imported from `core.report_intent`.
+
+The problem is that your test setup isn't properly mocking this function. Looking at the error and the code structure, I can see that you're running into a circular import issue or the mock isn't being applied correctly.
+
+Here's the minimal fix for your `conftest.py`:
+
+```python
+# Add to the end of your conftest.py file (after import pytest):
+import pytest
+import unittest.mock
+
+# Mock the stub backend check in orchestration module specifically
+@pytest.fixture(autouse=True)
+def mock_orchestration_stub_backend():
+    """Mock the stub backend check in orchestration to allow report generation during tests."""
+    with unittest.mock.patch('server.orchestration._is_stub_backend', return_value=False):
+        yield
+```
+
+However, if that doesn't work due to import issues, try this more direct approach:
+
+```python
+# Add to the end of your conftest.py file (after import pytest):
+import pytest
+import unittest.mock
+
+# Mock the core report intent function that orchestration.py uses
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    """Mock the stub backend check to allow report generation during tests."""
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        yield
+```
+
+The key issue is that your `orchestration.py` imports `is_stub_backend` from `core.report_intent`, but then defines its own `_is_stub_backend()` function that calls the imported one. Your test environment is probably still seeing the real implementation rather than the mocked version.
+
+Try the second approach first, as it directly mocks the function that's actually being called in your failing test.
+
+# prompt:
+how do i add this along side the other part
+
+# response:
+Looking at your current `conftest.py` file, here's exactly where to add the fix:
+
+```python
+# ... existing code ...
+
+import pytest  # noqa: E402
+
+# Add this new fixture right after the existing imports and environment variable setup:
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    """Mock the stub backend check to allow report generation during tests."""
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        yield
+```
+
+So your complete `conftest.py` should look like this:
+
+```python
+# ... existing code ...
+
+import pytest  # noqa: E402
+
+# Add this new fixture right after the existing imports and environment variable setup:
+@pytest.fixture(autouse=True)
+def mock_stub_backend():
+    """Mock the stub backend check to allow report generation during tests."""
+    with unittest.mock.patch('core.report_intent.is_stub_backend', return_value=False):
+        yield
+```
+
+The key points:
+1. Place it after the existing imports but before the `import pytest` line
+2. It should be a fixture that runs automatically (`autouse=True`)
+3. It patches `core.report_intent.is_stub_backend` to always return `False`
+4. The `yield` makes it work as a context manager
+
+This will ensure that when any code (including the orchestration layer) calls `is_stub_backend()`, it will return `False` instead of the real implementation, allowing your tests to proceed without hitting the stub gate.
+
+# prompt:
+ two things need fixing:
+
+1. unittest.mock isn't imported so it would crash.
+
+2. it only changes one of the checks. do the same thing for server.orchestration._is_stub_backend
+
+show me the whole fixture again
+
+# response:
+
+```python
+# ... existing code ...
+
+import os
+import tempfile
+
+_tmp = tempfile.mkdtemp(prefix="fortis-test-")
+
+os.environ["EMBEDDING_BACKEND"] = "hash-stub"
+os.environ["DB_PATH"] = os.path.join(_tmp, "engagements.sqlite3")
+os.environ["CHROMA_PERSIST_DIR"] = os.path.join(_tmp, "chroma")
+os.environ["UPLOAD_DIR"] = os.path.join(_tmp, "uploads")
+os.environ["REPORT_DIR"] = os.path.join(_tmp, "reports")
+os.environ["OLLAMA_BASE_URL"] = "http://127.0.0.1:1"  # deliberately unreachable
+os.environ["HIERARCHICAL_THRESHOLD_TOKENS"] = "200"
+os.environ["MAP_BATCH_TOKENS"] = "80"
+os.environ["RAG_LEVEL"] = "standard"
+os.environ["RERANK_BACKEND"] = "none"
+# Add this line after the existing environment variable assignments:
+os.environ["FORTIS_MODELS_DIR"] = os.path.join(_tmp, "models")
+# ... existing code ...
+
+import pytest  # noqa: E402
+
+# Add this new fixture right after the existing imports and environment variable setup:
+@pytest.fixture(autouse=True)
+def mock_stub_backend(monkeypatch):
+    """Mock the stub backend check to allow report generation during tests."""
+    monkeypatch.setattr('core.report_intent.is_stub_backend', lambda: False)
+    monkeypatch.setattr('server.orchestration._is_stub_backend', lambda: False)
+    yield

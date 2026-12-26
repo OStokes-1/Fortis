@@ -20,6 +20,8 @@ Hugging Face:
   test_integration.py, not stubbed here, since different tests need
   different canned responses.
 """
+# ... existing code ...
+
 import os
 import tempfile
 
@@ -35,7 +37,16 @@ os.environ["HIERARCHICAL_THRESHOLD_TOKENS"] = "200"
 os.environ["MAP_BATCH_TOKENS"] = "80"
 os.environ["RAG_LEVEL"] = "standard"
 os.environ["RERANK_BACKEND"] = "none"
+# Add this line after the existing environment variable assignments:
+os.environ["FORTIS_MODELS_DIR"] = os.path.join(_tmp, "models")
+# ... existing code ...
 
 import pytest  # noqa: E402
-# Add this line after the existing environment variable assignments:
-os.environ["FORTIS_MODEL_DIR"] = os.path.join(_tmp, "models")
+
+# Add this new fixture right after the existing imports and environment variable setup:
+@pytest.fixture(autouse=True)
+def mock_stub_backend(monkeypatch):
+    """Mock the stub backend check to allow report generation during tests."""
+    monkeypatch.setattr('core.report_intent.is_stub_backend', lambda: False)
+    monkeypatch.setattr('server.orchestration._is_stub_backend', lambda: False)
+    yield

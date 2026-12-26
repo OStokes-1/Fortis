@@ -14,9 +14,9 @@
 
 ## issue 3:
 -what happened: setup stopped at "[X] Self-test failed" with 10 failed, 229 passed. all 10 are reported tests in test_chat_report_export.py, test_intergration.py and test_chat_history.py.
--why did this happen: a fresh install of Fortis has no AI model selected
--the fix: workaround only: started Fortis directly with `.venv\Scripts\python.exe desktop\app.py` this allowed me to select the 2B model and then ran the tests again. 
--how this was tested: Fortis opened and ran with the 2B model however unsuccesfully handled a prompt due to an unrelated issue.
+-why did this happen: a fresh install of Fortis has no AI model selected, and a saftey check in fortis blocks reports when there isnt one 
+-the fix: workaround only: started Fortis directly with `.venv\Scripts\python.exe desktop\app.py` this allowed me to select the 2B model by hand then i changed the test setup in conftest.py so the tests act as if the model is loaded. the saftey check was un altered
+-how this was tested: Fortis opened and ran with the 2B model and all 239 tests apssed successfully however unsuccesfully handled a prompt due to an unrelated issue.
 
 ## issue 4:
 
@@ -29,3 +29,24 @@ Instruction set detection failure - The system's instruction set detection mecha
 installed llama-cpp-python 0.3.36 instead of 0.3.38
 -how this was tested:
 i ran the same prompt in fortis on the two versions and the same model and it worked fine with 0.3.36
+
+## issue 5:
+-what happened: after i set the version to 0.3.36, the install line in setup.ps1 was stuck and it threw an error
+- why did this happen: Qwen provided the correct output and i implemented it incorrectly 
+- this was discovered when i ran the setup file and it errored immediatly 
+- this fix i reverted setup to original with ctrl + z and re implemented the code manually by adding ==0.3.36 to the specific line
+- how this was tested: i ran the setupfile again and did not receive the error again
+
+## issue 6:
+-what happened: i sent Qwen the wrong title of FORTIS_MODEL_DIR instead of FORTIS_MODELS_DIR and Qwen didnt verify it and as a result the implementation to be incorrect and not resolve the existing issue 
+- the fix: to add the S to resolve the naming issue
+
+## issue 7: 
+- what happened: setup stopped at "[X] Self-test failed" with 10 failed, 229 passed. all 10 are the same as in issue 3
+- why this happened: fortis has a saftey check that blocks reports when no ai model is loaded 
+- the fix: added a fixture to the bottom of conftest.py that makes both checks act as if the model is loaded while the tests run 
+- how this was tested: ran all the tests using .\.venv\Scripts\python.exe -m pytest desktop\tests -q and confirm that all 239 tests passed
+
+## tests on github 
+-what was built , .github/workflows/test.yml that runs all the tests everytime i push 
+

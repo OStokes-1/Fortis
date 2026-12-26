@@ -53,11 +53,11 @@ Could you clarify what specific error occurs when you run the tests vs. what hap
 ACTIVE_MODEL_PATH iisnty a setting in fortis i searched using ctrl + F the app reads its models folder from a variable called FORTIS_MODEL_DIR. rewrite your line using that and what is the samllest change you can make to fix my problem show only the lines to add and where they go and explain the purpose in plain english
 
 # response: 
-Looking at your app's codebase, I need to use `FORTIS_MODEL_DIR` instead of `ACTIVE_MODEL_PATH`. Based on the search results, the app reads models from a directory specified by this environment variable.
+Looking at your app's codebase, I need to use `FORTIS_MODELS_DIR` instead of `ACTIVE_MODEL_PATH`. Based on the search results, the app reads models from a directory specified by this environment variable.
 
 ```python
 # Add this line after the existing environment variable assignments:
-os.environ["FORTIS_MODEL_DIR"] = os.path.join(_tmp, "models")
+os.environ["FORTIS_MODELS_DIR"] = os.path.join(_tmp, "models")
 ```
 
 This goes at the end of the environment variable setup section, right before the `import pytest` line.
