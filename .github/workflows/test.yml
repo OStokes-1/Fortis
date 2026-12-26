@@ -27,4 +27,4 @@ jobs:
     
     # Run pytest on desktop tests
     - name: Run tests
-      run: python -m pytest desktop/test -q
+      run: python -m pytest desktop/tests -q
