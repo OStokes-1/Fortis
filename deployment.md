@@ -47,6 +47,23 @@ i ran the same prompt in fortis on the two versions and the same model and it wo
 - the fix: added a fixture to the bottom of conftest.py that makes both checks act as if the model is loaded while the tests run 
 - how this was tested: ran all the tests using .\.venv\Scripts\python.exe -m pytest desktop\tests -q and confirm that all 239 tests passed
 
+
 ## tests on github 
 -what was built , .github/workflows/test.yml that runs all the tests everytime i push 
+
+# process 1: the 5 labs 
+- what i did : i ran the labs in training/01-lab-exercises.md, using Qwen3.5 2b model
+- results: 16 passed, 5 partly passed and 3 failed. the full markdown table is in evaluation/lab-results.md
+- what went wrong: 
+    1. lab 3: asking for a docx report didnt make one. the terminal said "model returned invalid JSON twice"
+    2. lab 4: the answer about the policy stopped part way through point 5, got casb wrong
+    3. lab 5: the first question crashed with "requested tokens (8365) exceed context window of 8192".
+    i asked it again in a new engagment and it worked acceptably
+- why i think this happened: 
+    1. the 2b model is small and therefore struggles to stick to the exact JUSON format needed by fortis
+    2. it likley hit a limit on how long an answer can be  and a small model gets more facts wrong
+    3. fortis seems to send the whole chat with every question, which is too much for the model to process.
+- how i checked the answers: i compared them with the expected results in the lab file 
+- evidence: see evaluation folder
+
 
