@@ -10,10 +10,10 @@
 | 2 | Ask: "What are the security issues across the documents I uploaded?" | Findings reference actual files with severity and justification; specific issues like wide-open ACLs and over-permissive IAM policies | the prompt is submitted and after about 5 seconds of idle time(presumed formulating response) the response is gradually outputed to the user | Pass | 50 seconds | ![alt text](image-7.png) |
 | 2 | Ask: "Which finding is highest risk and why?" | Identifies highest-risk issue (e.g., wide-open ACL or IAM policy) with reasoning | the prompt is submitted and after about 5 seconds of idle time(presumed formulating response) the response is gradually outputed to the user | Pass | 30 seconds | ![alt text](image-10.png) |
 | 2 | Ask: "For each finding, tell me which file and section it came from." | Each finding includes source file and relevant section | the prompt is submitted and after a negligable amount of idle time(presumed formulating response) the response is gradually outputed to the user | Pass | 15 seconds | ![alt text](image-11.png) |
-| 3 | Open Lab 2 engagement | Engagement loaded with documents attached |  |  |  |  |
-| 3 | Type: "generate a docx report" | Security report generated (DOCX), summary of findings and risk rating, download link provided |  |  |  |  |
-| 3 | Generate pptx presentation and pdf report | Presentation and PDF reports generated |  |  |  |  |
-| 3 | Click "Open reports folder" | File Explorer opens at `%APPDATA%\Fortis\reports` |  |  |  |  |
+| 3 | Open Lab 2 engagement | Engagement loaded with documents attached | completed | Pass | N/A | ![alt text](image-12.png) |
+| 3 | Type: "generate a docx report" | Security report generated (DOCX), summary of findings and risk rating, download link provided | no report was made. the model returned invalid JSON twice | FAIL | failed after: 3 minutes and 37 seconds | ![alt text](image-13.png)![alt text](image-14.png) |
+| 3 | Generate pptx presentation and pdf report | Presentation and PDF reports generated | neither report was made. the model returned invalid JSON twice  | Fail | 4 minutes  and 12 seconds | ![alt text](image-15.png)![alt text](image-16.png) |
+| 3 | Click "Open reports folder" | File Explorer opens at `%APPDATA%\Fortis\reports` | the correct window opens however previously attempts at generating reports has lead to not report being within the folder | Partial | N/A | ![alt text](image-17.png) |
 | 4 | Create new engagement named "Lab 4 — personas" | Engagement created and active |  |  |  |  |
 | 4 | Attach `large-policy-document.txt` | File ingested, status line shows chunks indexed |  |  |  |  |
 | 4 | Ask: "What are the biggest security gaps in this policy?" (General mode) | Consultant-style memo format with material findings and clear explanations |  |  |  |  |
