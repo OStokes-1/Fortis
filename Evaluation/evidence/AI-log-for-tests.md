@@ -47,3 +47,28 @@ What are the biggest security gaps in this policy?
 What vulnerabilities are in this application?
 # Response:
 ![alt text](image-9.png)
+
+# Prompt:
+Give me a structured summary of the findings as a table.
+# Response:
+![alt text](image-17.png)
+![alt text](image-18.png)
+![alt text](image-19.png)
+
+# Prompt:
+Draw a network architecture diagram based on the firewall configuration.
+# Response:
+![alt text](image-20.png)
+![alt text](image-21.png)
+
+# Prompt:
+Show the attack path an outside attacker would take against this firewall as a diagram
+# response:
+![alt text](image-22.png)
+![alt text](image-23.png)
+
+# Prompt:
+Where should network segmentation break this attack path?
+# Response: 
+![alt text](image-24.png)
+![alt text](image-25.png)
