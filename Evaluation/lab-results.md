@@ -8,8 +8,8 @@
 | 2 | Attach `firewall-config.txt` | File ingested, status line shows chunks indexed | attach the file without issue  | Pass | 2 seconds |  ![alt text](image-5.png) |
 | 2 | Attach `iam-policy.json` | File ingested, status line shows chunks indexed | attached file without issue | Pass | 2 seconds | ![alt text](image-6.png) |
 | 2 | Ask: "What are the security issues across the documents I uploaded?" | Findings reference actual files with severity and justification; specific issues like wide-open ACLs and over-permissive IAM policies | the prompt is submitted and after about 5 seconds of idle time(presumed formulating response) the response is gradually outputed to the user | Pass | 50 seconds | ![alt text](image-7.png) |
-| 2 | Ask: "Which finding is highest risk and why?" | Identifies highest-risk issue (e.g., wide-open ACL or IAM policy) with reasoning | the prompt is submitted and after about 5 seconds of idle time(presumed formulating response) the response is gradually outputed to the user |  |  |  |
-| 2 | Ask: "For each finding, tell me which file and section it came from." | Each finding includes source file and relevant section |  |  |  |  |
+| 2 | Ask: "Which finding is highest risk and why?" | Identifies highest-risk issue (e.g., wide-open ACL or IAM policy) with reasoning | the prompt is submitted and after about 5 seconds of idle time(presumed formulating response) the response is gradually outputed to the user | Pass | 30 seconds | ![alt text](image-10.png) |
+| 2 | Ask: "For each finding, tell me which file and section it came from." | Each finding includes source file and relevant section | the prompt is submitted and after a negligable amount of idle time(presumed formulating response) the response is gradually outputed to the user | Pass | 15 seconds | ![alt text](image-11.png) |
 | 3 | Open Lab 2 engagement | Engagement loaded with documents attached |  |  |  |  |
 | 3 | Type: "generate a docx report" | Security report generated (DOCX), summary of findings and risk rating, download link provided |  |  |  |  |
 | 3 | Generate pptx presentation and pdf report | Presentation and PDF reports generated |  |  |  |  |

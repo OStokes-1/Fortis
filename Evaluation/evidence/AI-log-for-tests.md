@@ -1,0 +1,36 @@
+# Prompt:
+What are the OWASP Top 10 risks I should check first in a new web application?
+# Response:
+![alt text](image-10.png)
+![alt text](image-11.png)
+# Prompt:
+
+Compare NIST CSF 2.0 functions with CIS Controls v8.1 in a table.
+
+# Response: 
+![alt text](image-8.png)
+![alt text](image-9.png)
+
+# Prompt:
+What are the security issues across the documents I uploaded?
+# Response:
+![alt text](image-12.png)
+![alt text](image-13.png)
+![alt text](image-14.png)
+![alt text](image-15.png)
+![alt text](image-16.png)
+
+# Prompt:
+Which finding is highest risk and why?
+
+# Response: 
+
+
+# Prompt:
+For each finding, tell me which file and section it came from.
+# Response: 
+![alt text](image.png)
+![alt text](image-1.png)
+![alt text](image-2.png)
+![alt text](image-3.png)
+
