@@ -12,12 +12,13 @@ Account jsmith experienced 15 failed login attempts between 02:15-02:30 AM follo
 
 Alert 3
 Server WEB01 sent 4.2GB of data to 203.0.113.78 at 2:03 AM, initiated by the nightly backup task scheduled for 2:00 AM.
-
+- IOCs: none
+- ATT&CK: none
 
 Alert 4
-Program with hash PUT-HASH-HERE running on PC-WIN10-001 contacted server http://SYNC-CHECK.example.com every 30 seconds for the past 2 hours. The program is not recognized in the system's application inventory.
+Program with hash 5ACFAD810BA44F3F019A1CE61FA0EAD0B4DF60DA743CB7542AB00441F7DD6202 running on PC-WIN10-001 contacted server http://SYNC-CHECK.example.com every 30 seconds for the past 2 hours. The program is not recognized in the system's application inventory.
 
-- IOCs: sync-check.example.com, http://sync-check.example.com, 5ACFAD810BA44F3F019A1CE61FA0EAD0B4DF60DA743CB7542AB00441F7DD6202
+- IOCs: SYNC-CHECK.example.com, http://SYNC-CHECK.example.com, 5ACFAD810BA44F3F019A1CE61FA0EAD0B4DF60DA743CB7542AB00441F7DD6202
 - ATT&CK: T1071.001
 
 Alert 5
