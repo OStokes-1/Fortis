@@ -29,4 +29,5 @@ what else did i look at: the 4b, which is recomended by fortis but being a large
 ## 5 manual changes to the ai alerts
 - what i decided: to manually adjust the fake alerts 
 - who this helps: myself
-- why this was chosen: 
+- why this was chosen: this was chosen as it would take significantly morew time to adjust my prompt perfectly to acheive what i would like however it was useful to make a framework for the alerts so i could adjust them later
+
