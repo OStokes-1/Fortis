@@ -25,3 +25,8 @@ which model to test with
 what else did i look at: the 4b, which is recomended by fortis but being a larger model the responses are slower on my CPU. the 1.5b coder which is made for checking code and gave me an error when i attempted to use it on 22 december
 -why this was chosen: it is quick enough on my pc . i also have to run 30 questions three times before my changes and 3 times after so a slower model would take too long 
 -the downside: it makes mistakes. making a report failed because it got the JSON wrong twice a larger model might acheive a better result but i have not tested that due to processing and time limitations
+
+## 5 manual changes to the ai alerts
+- what i decided: to manually adjust the fake alerts 
+- who this helps: myself
+- why this was chosen: 
