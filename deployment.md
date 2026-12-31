@@ -22,7 +22,7 @@
 
 -what happened: The application crashed during model loading with Windows error codes 0xc000001d (STATUS_ILLEGAL_INSTRUCTION) and 0xe06d7363 when attempting to load a llama-cpp-python model on Windows 11 with Ryzen 7 5700X processor.
 -why did this happen: 
-AVX-512 support is missing - The Ryzen 7 5700X does NOT support AVX-512 (this is a Zen 2 architecture limitation)
+AVX-512 support is missing - The Ryzen 7 5700X does NOT support AVX-512 (this is a Zen 3 architecture limitation)
 Pre-built wheels were compiled with AVX-512 instructions - Some newer llama-cpp-python wheels may include AVX-512 optimizations that aren't available on your processor
 Instruction set detection failure - The system's instruction set detection mechanism isn't properly identifying which instruction sets are actually available
 -the fix:
@@ -48,6 +48,7 @@ i ran the same prompt in fortis on the two versions and the same model and it wo
 - how this was tested: ran all the tests using .\.venv\Scripts\python.exe -m pytest desktop\tests -q and confirm that all 239 tests passed
 
 
+
 ## tests on github 
 -what was built , .github/workflows/test.yml that runs all the tests everytime i push 
 
@@ -65,5 +66,10 @@ i ran the same prompt in fortis on the two versions and the same model and it wo
     3. fortis seems to send the whole chat with every question, which is too much for the model to process.
 - how i checked the answers: i compared them with the expected results in the lab file 
 - evidence: see evaluation folder
+
+# process 2: my dataset
+- what i did: made five made-up alerts, a one page  soc playbook and 30 test questions
+- what went wrong with the alerts: it took two attempts to get suitible mitre atta&ck questions as the codes were miss matched 
+- another issue: the questions.json wouldnt load due to the fact i put four sperate lists into the json and it requires 1 list additiionally the fake alerts contained minor inaccuracys with naming that i manually adjusted instead of attempting to adjust the prompt repeatedly.
 
 
