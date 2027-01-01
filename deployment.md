@@ -72,4 +72,11 @@ i ran the same prompt in fortis on the two versions and the same model and it wo
 - what went wrong with the alerts: it took two attempts to get suitible mitre atta&ck questions as the codes were miss matched 
 - another issue: the questions.json wouldnt load due to the fact i put four sperate lists into the json and it requires 1 list additiionally the fake alerts contained minor inaccuracys with naming that i manually adjusted instead of attempting to adjust the prompt repeatedly.
 
+# issue 8:
+- what happened: question id ioc-01 caused an error when fortis was asked however the way qwen had made the evaluation script the error was not recorded 
+- why this happened: the script did not use the correct identifier for the error to record it so the place holder of 'reply' remained
+- the report.docm is a reserved term within fortis so replacing it leads to a successful answer to the question 
+- the fix: replacer reserved terms and prompt qwen to fix the code
+- how this was tested: protect the errored before-1.csv and then re run with the changes and register if the question was answered
+
 

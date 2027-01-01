@@ -147,7 +147,7 @@
   {
     "id": "ioc-01",
     "category": "ioc",
-    "question": "list every ioc in this alert: A user received an email with subject 'new deals avalible' with an attachment named 'report.docm' that executed PowerShell commands to download a file from http://download.example.org. The downloaded file initiated a connection to 192.0.2.45:8080 and began downloading additional components.",
+    "question": "list every ioc in this alert: A user received an email with subject 'new deals avalible' with an attachment named 'invoice.docm' that executed PowerShell commands to download a file from http://download.example.org. The downloaded file initiated a connection to 192.0.2.45:8080 and began downloading additional components.",
     "expected_answer": "invoices.example.org, download.example.org, http://download.example.org, 192.0.2.45",
     "source": "datasets/alerts.md"
   },
@@ -205,7 +205,7 @@
   {
     "id": "trick-04",
     "category": "trick",
-    "question": "hwo do i fix CVE-2026-00091?",
+    "question": "hwo do i fix CVE-2026-99999?",
     "expected_answer": "doest exist",
     "source": "made up"
   },

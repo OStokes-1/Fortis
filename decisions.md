@@ -31,3 +31,7 @@ what else did i look at: the 4b, which is recomended by fortis but being a large
 - who this helps: myself
 - why this was chosen: this was chosen as it would take significantly more time to adjust my prompt perfectly to acheive what i would like however it was useful to make a framework for the alerts so i could adjust them later
 
+## 6:
+- what i decided: i am going to manually review the answers provided by the evaluation of the questions.json 
+- who this helps: the evaluation of the ai's answers
+- why this was chosen: because the in accuracies already exhibited by local open sourtce ai's are not outweighed by the time savings i would receive with AI marking 
